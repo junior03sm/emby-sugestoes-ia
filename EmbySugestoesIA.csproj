@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Configuration\configPage.html" />
+    <EmbeddedResource Include="Images\plugin.png" />
   </ItemGroup>
 
 </Project>

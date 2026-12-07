@@ -1,13 +1,15 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Common.Plugins;
+using MediaBrowser.Model.Drawing;
 using MediaBrowser.Model.Plugins;
 using MediaBrowser.Model.Serialization;
 
 namespace EmbySugestoesIA
 {
-    public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
+    public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages, IHasThumbImage
     {
         public Plugin(IApplicationPaths applicationPaths, IXmlSerializer xmlSerializer)
             : base(applicationPaths, xmlSerializer)
@@ -30,6 +32,17 @@ namespace EmbySugestoesIA
         public override Guid Id
         {
             get { return new Guid("fa352d77-7cf2-4405-9e23-ca3625402319"); }
+        }
+
+        public Stream GetThumbImage()
+        {
+            var type = GetType();
+            return type.Assembly.GetManifestResourceStream(type.Namespace + ".Images.plugin.png");
+        }
+
+        public ImageFormat ThumbImageFormat
+        {
+            get { return ImageFormat.Png; }
         }
 
         public IEnumerable<PluginPageInfo> GetPages()
