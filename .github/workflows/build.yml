@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,3 +26,12 @@ jobs:
         with:
           name: EmbySugestoesIA
           path: out/EmbySugestoesIA.dll
+
+      - name: Publicar a DLL na página de Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest out/EmbySugestoesIA.dll \
+            --title "Plugin mais recente" \
+            --notes "Baixe o EmbySugestoesIA.dll e coloque na pasta plugins do Emby. Última compilação: $(date -u +%Y-%m-%d' '%H:%M) UTC."
