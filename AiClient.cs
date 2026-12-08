@@ -17,6 +17,16 @@ namespace EmbySugestoesIA
         public string Genres;
     }
 
+    public class AiHttpException : InvalidOperationException
+    {
+        public int StatusCode { get; private set; }
+
+        public AiHttpException(int statusCode, string message) : base(message)
+        {
+            StatusCode = statusCode;
+        }
+    }
+
     public class Suggestion
     {
         public string Name;
@@ -62,7 +72,26 @@ namespace EmbySugestoesIA
             return sb.ToString();
         }
 
+        // Tenta de novo (espera 5, 15, 30 e 60 segundos) quando o provedor está sobrecarregado.
         public static async Task<string> AskAsync(PluginConfiguration cfg, string system, string user, CancellationToken ct)
+        {
+            int[] waits = { 5, 15, 30, 60 };
+            for (int attempt = 0; ; attempt++)
+            {
+                try
+                {
+                    return await AskOnceAsync(cfg, system, user, ct).ConfigureAwait(false);
+                }
+                catch (AiHttpException ex)
+                {
+                    bool temporary = ex.StatusCode == 429 || ex.StatusCode >= 500;
+                    if (!temporary || attempt >= waits.Length) throw;
+                    await Task.Delay(TimeSpan.FromSeconds(waits[attempt]), ct).ConfigureAwait(false);
+                }
+            }
+        }
+
+        private static async Task<string> AskOnceAsync(PluginConfiguration cfg, string system, string user, CancellationToken ct)
         {
             string provider = (cfg.Provider ?? "openai").Trim().ToLowerInvariant();
             if (string.IsNullOrWhiteSpace(cfg.Model))
@@ -95,7 +124,7 @@ namespace EmbySugestoesIA
             {
                 string text = await resp.Content.ReadAsStringAsync().ConfigureAwait(false);
                 if (!resp.IsSuccessStatusCode)
-                    throw new InvalidOperationException("A IA respondeu " + (int)resp.StatusCode + ": " + Truncate(text, 300));
+                    throw new AiHttpException((int)resp.StatusCode, "A IA respondeu " + (int)resp.StatusCode + ": " + Truncate(text, 300));
 
                 string content = ExtractString(text, provider == "anthropic" ? "text" : "content");
                 if (string.IsNullOrWhiteSpace(content))
