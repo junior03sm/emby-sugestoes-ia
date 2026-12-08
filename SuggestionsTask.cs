@@ -54,7 +54,7 @@ namespace EmbySugestoesIA
 
         public async Task Execute(CancellationToken cancellationToken, IProgress<double> progress)
         {
-            var cfg = Plugin.Instance == null ? null : Plugin.Instance.Configuration;
+            var cfg = Plugin.Instance == null ? null : Plugin.Instance.Options;
             if (cfg == null || string.IsNullOrWhiteSpace(cfg.ApiKey))
                 throw new InvalidOperationException("Informe a chave de API nas configurações do plugin Sugestões IA.");
 

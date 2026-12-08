@@ -1,23 +1,26 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
-using MediaBrowser.Common.Configuration;
+using MediaBrowser.Common;
 using MediaBrowser.Common.Plugins;
+using MediaBrowser.Controller.Plugins;
 using MediaBrowser.Model.Drawing;
-using MediaBrowser.Model.Plugins;
-using MediaBrowser.Model.Serialization;
 
 namespace EmbySugestoesIA
 {
-    public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages, IHasThumbImage
+    public class Plugin : BasePluginSimpleUI<PluginConfiguration>, IHasThumbImage
     {
-        public Plugin(IApplicationPaths applicationPaths, IXmlSerializer xmlSerializer)
-            : base(applicationPaths, xmlSerializer)
+        public Plugin(IApplicationHost applicationHost)
+            : base(applicationHost)
         {
             Instance = this;
         }
 
         public static Plugin Instance { get; private set; }
+
+        public PluginConfiguration Options
+        {
+            get { return GetOptions(); }
+        }
 
         public override string Name
         {
@@ -43,18 +46,6 @@ namespace EmbySugestoesIA
         public ImageFormat ThumbImageFormat
         {
             get { return ImageFormat.Png; }
-        }
-
-        public IEnumerable<PluginPageInfo> GetPages()
-        {
-            return new[]
-            {
-                new PluginPageInfo
-                {
-                    Name = "sugestoesia",
-                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.configPage.html"
-                }
-            };
         }
     }
 }
